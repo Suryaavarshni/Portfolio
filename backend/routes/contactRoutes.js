@@ -6,8 +6,6 @@ const {
 
 const router = express.Router();
 
-const { protect } = require('../middleware/authMiddleware');
-
-router.route('/').post(createContact).get(protect, getContacts);
+router.route('/').post(createContact).get(getContacts);
 
 module.exports = router;

@@ -18,7 +18,6 @@ app.use(express.json());
 app.use(cors());
 
 // Mount routers
-app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/contact', require('./routes/contactRoutes'));
 
 const PORT = process.env.PORT || 5000;

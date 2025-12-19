@@ -17,6 +17,10 @@ const ContactSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please add a message'],
   },
+  token: {
+    type: String,
+    required: true,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

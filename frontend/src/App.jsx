@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import './App.css';
 
 function App() {
@@ -23,28 +24,40 @@ function App() {
 }
 
 function Navigation({ activeSection, setActiveSection }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const navItems = [
     { id: 'about', label: 'About' },
     { id: 'education', label: 'Education' },
     { id: 'skills', label: 'Skills' },
     { id: 'projects', label: 'Projects' },
     { id: 'certifications', label: 'Certifications' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'contact-form', label: 'Contact' },
   ];
+
+  const handleLinkClick = (id) => {
+    setActiveSection(id);
+    setIsMenuOpen(false); // Close menu on link click
+  };
 
   return (
     <nav className="navbar">
       <div className="nav-container">
-        <div className="logo">
+        <a href="#about" className="logo" onClick={() => handleLinkClick('about')}>
           <span className="logo-highlight">S</span>uryaa Varshni
-        </div>
-        <ul className="nav-menu">
+        </a>
+
+        <button className="nav-toggle" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle navigation">
+          <span className="hamburger"></span>
+        </button>
+
+        <ul className={`nav-menu ${isMenuOpen ? 'show' : ''}`}>
           {navItems.map(item => (
             <li key={item.id}>
               <a 
                 href={`#${item.id}`}
                 className={activeSection === item.id ? 'active' : ''}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => handleLinkClick(item.id)}
               >
                 {item.label}
               </a>
@@ -59,51 +72,49 @@ function Navigation({ activeSection, setActiveSection }) {
 function Hero() {
   return (
     <section id="about" className="hero-section">
-      <div className="hero-container">
-        <div className="hero-content">
-          <div className="hero-text">
-            <div className="tag">💻 Computer Science & Design</div>
-            <h1 className="hero-title">
-              Hi, I'm <span className="gradient-text">Suryaa Varshni</span>
-            </h1>
-            <p className="hero-description">
-              Passionate developer and designer creating innovative solutions through code. 
-              Currently pursuing BE in Computer Science and Design at Kongu Engineering College.
-            </p>
-            <div className="hero-stats">
-              <div className="stat">
-                <div className="stat-number">8.28</div>
-                <div className="stat-label">Current CGPA</div>
-              </div>
-              <div className="stat">
-                <div className="stat-number">4+</div>
-                <div className="stat-label">Projects</div>
-              </div>
-              <div className="stat">
-                <div className="stat-number">3+</div>
-                <div className="stat-label">Certifications</div>
-              </div>
+      <div className="hero-content">
+        <div className="hero-text">
+          <div className="tag">💻 Computer Science & Design</div>
+          <h1 className="hero-title">
+            Hi, I'm <span>Suryaa Varshni</span>
+          </h1>
+          <p className="hero-description">
+            Passionate developer and designer creating innovative solutions through code. 
+            Currently pursuing BE in Computer Science and Design at Kongu Engineering College.
+          </p>
+          <div className="hero-stats">
+            <div className="stat">
+              <div className="stat-number">8.28</div>
+              <div className="stat-label">Current CGPA</div>
+            </div>
+            <div className="stat">
+              <div className="stat-number">4+</div>
+              <div className="stat-label">Projects</div>
+            </div>
+            <div className="stat">
+              <div className="stat-number">3+</div>
+              <div className="stat-label">Certifications</div>
             </div>
           </div>
-          <div className="hero-contact">
-            <div className="contact-card">
-              <h3>📱 Contact Information</h3>
-              <div className="contact-item">
-                <span className="contact-icon">📧</span>
-                <a href="mailto:suryaavarshniag.23csd@kongu.edu">suryaavarshniag.23csd@kongu.edu</a>
-              </div>
-              <div className="contact-item">
-                <span className="contact-icon">📞</span>
-                <span>+91 6381465959</span>
-              </div>
-              <div className="contact-item">
-                <span className="contact-icon">💻</span>
-                <a href="https://github.com/Suryaavarshni" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
-              </div>
-              <div className="contact-item">
-                <span className="contact-icon">💼</span>
-                <a href="https://linkedin.com/in/suryaavarshni-a-g" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
-              </div>
+        </div>
+        <div className="hero-contact">
+          <div className="contact-card">
+            <h3>📱 Contact Information</h3>
+            <div className="contact-item">
+              <span className="contact-icon">📧</span>
+              <a href="mailto:suryaavarshniag.23csd@kongu.edu">suryaavarshniag.23csd@kongu.edu</a>
+            </div>
+            <div className="contact-item">
+              <span className="contact-icon">📞</span>
+              <span>+91 6381465959</span>
+            </div>
+            <div className="contact-item">
+              <span className="contact-icon">💻</span>
+              <a href="https://github.com/Suryaavarshni" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+            </div>
+            <div className="contact-item">
+              <span className="contact-icon">💼</span>
+              <a href="https://linkedin.com/in/suryaavarshni-a-g" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
             </div>
           </div>
         </div>
@@ -422,17 +433,24 @@ function ContactForm() {
     message: ''
   });
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    setSubmitted(true);
-    
-    // Reset form
-    setFormData({ name: '', email: '', message: '' });
-    
-    // Reset success message after 5 seconds
-    setTimeout(() => setSubmitted(false), 5000);
+    setError(null);
+    try {
+      const res = await axios.post('http://localhost:5000/api/contact', formData);
+      console.log('Form submitted:', res.data);
+      setSubmitted(true);
+      
+      // Reset form
+      setFormData({ name: '', email: '', message: '' });
+      
+      // Reset success message after 5 seconds
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch (err) {
+      setError(err.response.data.error || 'Something went wrong');
+    }
   };
 
   const handleChange = (e) => {
@@ -509,7 +527,7 @@ function ContactForm() {
           ) : (
             <form onSubmit={handleSubmit} className="contact-form">
               <h3>Send a Message</h3>
-              
+              {error && <p className="error-message">{error}</p>}
               <div className="form-group">
                 <div className="input-group">
                   <span className="input-icon">👤</span>
